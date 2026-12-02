@@ -35,3 +35,30 @@ Answer each question in 1–3 sentences, in your own words.
 - Migrated vendors, menus, and orders from static JSON and `localStorage` to Cloud Firestore (`asia-southeast1`) with live `onSnapshot` subscriptions, `updateDoc` for changing pickup times while `status === 'Received'`, and `deleteDoc` for order cancellation.
 - Seeded my own shop (`2419467-nasi-kukus` — Nasi Kukus) and verified real-time price updates in the browser when editing menu documents in the Firebase Console.
 - Fixed a Vite import error when wiring `OrdersPage.jsx` before creating `OrderActions.jsx`, and resolved a syntax error caused by pasting `.status-steps` CSS rules into `OrderStatus.jsx` instead of `src/index.css`.
+
+## Week 7
+
+### M2 Prep Questions
+
+1. Copy one rule from your `firestore.rules` (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else.
+   ```javascript
+   match /menu/{itemId} {
+     allow read: if true;
+     allow write: if signedIn()
+       && get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid == request.auth.uid;
+   }
+   ```
+   - `match /menu/{itemId}` targets every dish inside a stall's `menu` subcollection (e.g., `/vendors/2419467-nasi-kukus/menu/2419467-nk-1`), while `allow read: if true;` lets anyone, even unauthenticated visitors, browse the menu.
+   - `allow write:` governs creating, updating, and deleting dishes, first checking `signedIn()` (`request.auth != null`) to reject signed-out requests.
+   - The `get(...)` condition fetches the parent `/vendors/$(vendorId)` document and requires its `ownerUid` to match `request.auth.uid` (`zdGJFJ5MA9MLdU3WiDsIS0OVJVy1` on `2419467-nasi-kukus`), blocking every student, admin, or rival vendor at the database level.
+
+2. For `users`, `vendors`, `menu` and `orders`: who can read and who can write each one, according to your rules?
+   - `users`: Users read only their own profile (`request.auth.uid == uid`), while admins read all profiles; users can create their own profile only with `role == 'student'`, and updates are limited to admins (for role promotion) or the user themselves without changing `role`.
+   - `vendors`: Anyone reads approved shops (`approved == true`), while admins and the applicant (`ownerUid == request.auth.uid`) also read pending shops; students create applications only with `ownerUid == request.auth.uid` and `approved == false`, and only admins (to approve) or the owner (editing stall info/status without touching `approved` or `ownerUid`) can update.
+   -  `menu`: Public (`if true`) for reading; writable only by the signed-in user whose UID matches the parent vendor document's `ownerUid`.
+   -  `orders`:** Readable only by `studentUid`, `vendorOwnerUid`, or an admin; students can create 
+   (`studentUid == request.auth.uid`, `status == 'Received'`), update only `pickupTime` while `status == 'Received'` (locking item notes post-checkout), or delete while `status == 'Received'`, while `vendorOwnerUid` can update only `status`.
+
+3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+   - Hiding links in `Header.jsx` or wrapping `/dashboard` in `<RoleRoute>` only runs in the client browser, which a user fully controls via DevTools or custom Firebase SDK calls using the public project config and their student auth token.
+   - Because front-end code cannot stop direct calls to Firestore's REST/SDK endpoints, only the server-side `allow write` rule in `firestore.rules` actually blocks the price edit by rejecting any write where `get(.../vendors/$(vendorId)).data.ownerUid != request.auth.uid`.

@@ -64,3 +64,17 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - Kept the standard `useVendors.js` hook structure from the lab sheet after confirming the ESLint `set-state-in-effect` squiggle was only a linter style warning and not a runtime error.
 - One thing the AI got wrong:
   - During the B5 walkthrough, the AI jumped straight to building `OrderActions.jsx` and `OrdersPage.jsx` before explicitly confirming that `changePickupTime` (`updateDoc`) and `cancelOrder` (`deleteDoc`) were saved at the bottom of `src/services/orders.js`, so I verified and added both exports to `orders.js` before testing.
+
+# Week 7 — Roles, Vendor Dashboard, Security & Personal Feature (M2)
+
+- AI Tool Used : Gemini
+
+- What I asked
+  - Role-Based Access & Admin Approval (B1–B2): Reviewed `AuthProvider.jsx`, `RoleRoute.jsx`, and `Header.jsx` so Firestore roles (`student`, `vendor`, `admin`) resolve before route guards run, and verified atomic `writeBatch` approval in `approveVendor` (`src/services/vendors.js`).
+  - Vendor Dashboard & Multi-Vendor Order Splitting (B3): Updated `placeOrders` (`src/services/orders.js`) to split carts by vendor with `vendorOwnerUid`, and wired `DashboardPage.jsx`, `VendorOrders.jsx`, and `MenuManager.jsx` into `src/App.jsx` for live shop toggles, order status progression (`Received` → `Preparing` → `Ready` → `Collected`), and menu management.
+  - Dish Photos & Fallback Handling (B4): Updated `MenuItemCard.jsx` to render optional `photoUrl` images with an `onError` fallback to the default initial-letter thumbnail.
+  - Firestore Security Rules & Rules Playground Verification (B5): Authored and verified `firestore.rules` across `/users`, `/vendors`, `/vendors/{vendorId}/menu`, and `/orders`, confirming student role-escalation and menu-edit denials alongside vendor menu-edit approval in the Firebase Rules Playground.
+  - Personal Feature — Locked Per-Item Order Notes (B6, Matric `2419467`): Verified that per-item preparation notes entered at checkout persist in `orders/{orderId}.items[].note`, render inline on `VendorOrders.jsx`, and remain locked post-checkout via `affectedKeys().hasOnly(['pickupTime'])` in `firestore.rules`.
+
+- One thing the AI got wrong:
+  - Rules Playground Path & UID Setup: The AI initially left placeholder brackets in the location path (`/users/<bbb-3PlXfZASTWTDXiTUglppfm6i9lr1>`) without explicitly instructing me to populate the Firebase UID field under `Authenticated`, causing a `malformed path` error when `get()` evaluated an empty `request.auth.uid`. Stripping the brackets to `/users/3PlXfZASTWTDXiTUglppfm6i9lr1` and entering the same UID in Firebase UID fixed the simulation and produced Simulated write denied.
