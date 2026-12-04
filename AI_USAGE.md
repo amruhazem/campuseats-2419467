@@ -70,11 +70,33 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - AI Tool Used : Gemini
 
 - What I asked
+
   - Role-Based Access & Admin Approval (B1–B2): Reviewed `AuthProvider.jsx`, `RoleRoute.jsx`, and `Header.jsx` so Firestore roles (`student`, `vendor`, `admin`) resolve before route guards run, and verified atomic `writeBatch` approval in `approveVendor` (`src/services/vendors.js`).
+
   - Vendor Dashboard & Multi-Vendor Order Splitting (B3): Updated `placeOrders` (`src/services/orders.js`) to split carts by vendor with `vendorOwnerUid`, and wired `DashboardPage.jsx`, `VendorOrders.jsx`, and `MenuManager.jsx` into `src/App.jsx` for live shop toggles, order status progression (`Received` → `Preparing` → `Ready` → `Collected`), and menu management.
+
   - Dish Photos & Fallback Handling (B4): Updated `MenuItemCard.jsx` to render optional `photoUrl` images with an `onError` fallback to the default initial-letter thumbnail.
+
   - Firestore Security Rules & Rules Playground Verification (B5): Authored and verified `firestore.rules` across `/users`, `/vendors`, `/vendors/{vendorId}/menu`, and `/orders`, confirming student role-escalation and menu-edit denials alongside vendor menu-edit approval in the Firebase Rules Playground.
+
   - Personal Feature — Locked Per-Item Order Notes (B6, Matric `2419467`): Verified that per-item preparation notes entered at checkout persist in `orders/{orderId}.items[].note`, render inline on `VendorOrders.jsx`, and remain locked post-checkout via `affectedKeys().hasOnly(['pickupTime'])` in `firestore.rules`.
 
 - One thing the AI got wrong:
   - Rules Playground Path & UID Setup: The AI initially left placeholder brackets in the location path (`/users/<bbb-3PlXfZASTWTDXiTUglppfm6i9lr1>`) without explicitly instructing me to populate the Firebase UID field under `Authenticated`, causing a `malformed path` error when `get()` evaluated an empty `request.auth.uid`. Stripping the brackets to `/users/3PlXfZASTWTDXiTUglppfm6i9lr1` and entering the same UID in Firebase UID fixed the simulation and produced Simulated write denied.
+
+  # Week 8 – Performance Optimization, Testing & Firebase Hosting (M2)
+
+- AI Tool Used : Gemini
+
+- What I asked
+  - Performance Optimization (B1): Audited `MenuItemCard.jsx`, `VendorPage.jsx`, and `App.jsx` with React DevTools Profiler; wrapped `MenuItemCard` in `React.memo`, stabilized `handleAdd` with `useCallback`, and lazy-loaded `SeedPage`, `AdminPage`, and `DashboardPage` using `React.lazy` and `Suspense`.
+
+  - Automated Testing (B2 & B4): Set up Vitest (`jsdom` environment and `src/test/setup.js`) and wrote 11 unit tests across `validation.test.js`, `ProtectedRoute.test.jsx`, `MenuItemCard.test.jsx`, and `features.test.js` (covering Feature 7 per-item order note trimming, 100-character limit, and immutability).
+  
+  - Firebase Hosting Deployment (B3): Configured `firebase.json` with `dist` as the public folder and SPA URL rewrites, added the `npm run deploy` script, and verified live routing at `https://campuseats-2419467.web.app`.
+
+- What I kept or changed
+  - Kept the `React.memo` + `useCallback` optimization, lazy-loaded routes, `firebase.json` SPA rewrite, and all 11 Vitest unit tests, and separated the Feature 7 commit from the Lab 8 optimization/testing commit for a cleaner Git history.
+
+- One thing the AI got wrong:
+  - Missing Helper Module in Test Instructions: The AI initially provided `src/__tests__/features.test.js` importing `saveItemNote` and `MAX_NOTE_LENGTH` from `../features.js` before guiding me to create `src/features.js`, causing Vitest to fail with `Failed to resolve import "../features.js"` until I created the helper module and re-ran `npm run test:run`.

@@ -41,6 +41,7 @@ Answer each question in 1–3 sentences, in your own words.
 ### M2 Prep Questions
 
 1. Copy one rule from your `firestore.rules` (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else.
+
    ```javascript
    match /menu/{itemId} {
      allow read: if true;
@@ -48,17 +49,51 @@ Answer each question in 1–3 sentences, in your own words.
        && get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid == request.auth.uid;
    }
    ```
+
    - `match /menu/{itemId}` targets every dish inside a stall's `menu` subcollection (e.g., `/vendors/2419467-nasi-kukus/menu/2419467-nk-1`), while `allow read: if true;` lets anyone, even unauthenticated visitors, browse the menu.
+
    - `allow write:` governs creating, updating, and deleting dishes, first checking `signedIn()` (`request.auth != null`) to reject signed-out requests.
+
    - The `get(...)` condition fetches the parent `/vendors/$(vendorId)` document and requires its `ownerUid` to match `request.auth.uid` (`zdGJFJ5MA9MLdU3WiDsIS0OVJVy1` on `2419467-nasi-kukus`), blocking every student, admin, or rival vendor at the database level.
 
 2. For `users`, `vendors`, `menu` and `orders`: who can read and who can write each one, according to your rules?
+
    - `users`: Users read only their own profile (`request.auth.uid == uid`), while admins read all profiles; users can create their own profile only with `role == 'student'`, and updates are limited to admins (for role promotion) or the user themselves without changing `role`.
+
    - `vendors`: Anyone reads approved shops (`approved == true`), while admins and the applicant (`ownerUid == request.auth.uid`) also read pending shops; students create applications only with `ownerUid == request.auth.uid` and `approved == false`, and only admins (to approve) or the owner (editing stall info/status without touching `approved` or `ownerUid`) can update.
    -  `menu`: Public (`if true`) for reading; writable only by the signed-in user whose UID matches the parent vendor document's `ownerUid`.
+
    -  `orders`:** Readable only by `studentUid`, `vendorOwnerUid`, or an admin; students can create 
    (`studentUid == request.auth.uid`, `status == 'Received'`), update only `pickupTime` while `status == 'Received'` (locking item notes post-checkout), or delete while `status == 'Received'`, while `vendorOwnerUid` can update only `status`.
 
 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
    - Hiding links in `Header.jsx` or wrapping `/dashboard` in `<RoleRoute>` only runs in the client browser, which a user fully controls via DevTools or custom Firebase SDK calls using the public project config and their student auth token.
+
    - Because front-end code cannot stop direct calls to Firestore's REST/SDK endpoints, only the server-side `allow write` rule in `firestore.rules` actually blocks the price edit by rejecting any write where `get(.../vendors/$(vendorId)).data.ownerUid != request.auth.uid`.
+
+## Week 8
+
+### M2 Prep Questions
+
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+
+   - `src/__tests__/validation.test.js` (3 tests): Verifies `validateCheckout` accepts valid inputs (`12:30`, `Mahallah Ali`), rejects missing pickup times, and blocks empty carts—catching regressions where invalid orders slip through checkout.
+
+   - `src/__tests__/ProtectedRoute.test.jsx` (2 tests): Confirms signed-out users are redirected to `/login` while signed-in users can view protected children—catching auth-guard bugs that could expose private pages like `/orders`.
+
+   - `src/__tests__/MenuItemCard.test.jsx` (3 tests): Checks that dish name, price (`RM 6.50`), and description render properly, clicking **Add** fires `onAdd` once with the dish object, and out-of-stock dishes disable the button—catching broken click handlers or accidental ordering of sold-out items.
+
+   - `src/__tests__/features.test.js` (3 tests, Feature 7): Validates that `saveItemNote` trims whitespace, caps notes at 100 characters, updates only the targeted cart item without mutating the cart array, and safely clears empty notes—catching state mutation bugs or oversized notes leaking into Firestore orders.
+
+2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.
+
+   - I ran `firebase login` and `firebase init hosting` in `C:\reactdev\campuseats`, selected my existing `campuseats-2419467` project, set `dist` as the public directory, enabled the single-page app rewrite (`"**" -> "/index.html"`), added `"deploy": "npm run build && firebase deploy --only hosting"` to `package.json`, and deployed via `npm run deploy`.
+
+   - My live Hosting URL is `https://campuseats-2419467.web.app`.
+
+   - Before deploying, I hit a test-suite failure (`Failed to resolve import "../features.js"`) because `features.test.js` was created before `src/features.js` existed, and configuring the SPA rewrite in `firebase.json` prevented 404 errors when hard-refreshing (`Ctrl+Shift+R`) directly on `/orders`.
+
+3. One decision from Weeks 5–8 you would make differently now, and why.
+
+   - Earlier in Weeks 5–6, I kept pure helper logic (like order-note formatting and cart updates) coupled inside React context/components instead of extracting pure functions into dedicated modules like `src/features.js` and `src/validation.js` from the start. Separating pure business logic early makes writing fast Vitest unit tests much cleaner without needing to mock Firebase or React context providers, and also avoids unnecessary component re-renders.

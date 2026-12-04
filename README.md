@@ -1,3 +1,5 @@
+https://campuseats-2419467.web.app
+https://campuseats-2419467.web.app/login
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
