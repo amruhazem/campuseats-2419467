@@ -78,8 +78,7 @@ Answer each question in 1–3 sentences, in your own words.
 
 1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
 
-   - `src/__tests__/validation.test.js` (3 tests): Verifies `validateCheckout` accepts valid inputs (`12:30`, `Mahallah Ali`), rejects missing pickup times, and blocks empty carts—catching regressions where invalid orders slip through checkout.
-
+   - `src/__tests__/validation.test.js` (3 tests): Verifies `validateCheckout` returns no errors for a complete, valid order (`Aisyah`, `Aminah`, `12:30`), reports every missing field (`name`, `mahallah`, `pickupTime`), and rejects a pickup time outside opening hours (`23:15`)—catching regressions where incomplete or after-hours orders slip through checkout.
    - `src/__tests__/ProtectedRoute.test.jsx` (2 tests): Confirms signed-out users are redirected to `/login` while signed-in users can view protected children—catching auth-guard bugs that could expose private pages like `/orders`.
 
    - `src/__tests__/MenuItemCard.test.jsx` (3 tests): Checks that dish name, price (`RM 6.50`), and description render properly, clicking **Add** fires `onAdd` once with the dish object, and out-of-stock dishes disable the button—catching broken click handlers or accidental ordering of sold-out items.

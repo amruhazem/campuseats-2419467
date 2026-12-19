@@ -8,19 +8,18 @@ export function useSubscription(subscribe, deps, initial = null) {
 
     useEffect(() => {
         if (deps.some((d) => d == null)) return // wait until e.g. user.uid exists
-        setLoading(true)
         const unsubscribe = subscribe(
-        ...deps,
-        (value) => {
-            setData(value)
-            setLoading(false)
-        },
+            ...deps,
+            (value) => {
+                setData(value)
+                setLoading(false)
+            },
         (err) => {
             setError(err.message)
             setLoading(false)
         },
         )
-        return unsubscribe
+        return () => unsubscribe?.()
     }, deps)
 
     return { data, loading, error }

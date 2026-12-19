@@ -16,11 +16,11 @@ function CartItem({ line, onChangeQty, onRemove, onUpdateNote }) {
       <div className="qty">
         <button type="button" onClick={() => onChangeQty(item.id, -1)}>-</button>
         <span>{qty}</span>
-        {/* TODO 1: add one */}
+        {/* Increase quantity by 1  */}
         <button type="button" onClick={() => onChangeQty(item.id, 1)}>+</button>
       </div>
 
-      {/* TODO 2: price × qty, 2 decimals */}
+      {/* Line total: price × qty, 2 decimals */}
       <p className="line-total">RM {(item.price * qty).toFixed(2)}</p>
 
       {/* Feature 7: Order notes per item */}
@@ -40,7 +40,7 @@ function CartItem({ line, onChangeQty, onRemove, onUpdateNote }) {
         )}
       </div>
 
-      {/* TODO 3: Remove button */}
+      {/* Remove item from cart */}
       <button type="button" className="link danger" onClick={() => onRemove(item.id)}>
         Remove
       </button>

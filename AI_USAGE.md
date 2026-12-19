@@ -91,7 +91,7 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked
   - Performance Optimization (B1): Audited `MenuItemCard.jsx`, `VendorPage.jsx`, and `App.jsx` with React DevTools Profiler; wrapped `MenuItemCard` in `React.memo`, stabilized `handleAdd` with `useCallback`, and lazy-loaded `SeedPage`, `AdminPage`, and `DashboardPage` using `React.lazy` and `Suspense`.
 
-  - Automated Testing (B2 & B4): Set up Vitest (`jsdom` environment and `src/test/setup.js`) and wrote 11 unit tests across `validation.test.js`, `ProtectedRoute.test.jsx`, `MenuItemCard.test.jsx`, and `features.test.js` (covering Feature 7 per-item order note trimming, 100-character limit, and immutability).
+  - Automated Testing (B2 & B4): Set up Vitest (`jsdom` environment and `src/setupTests.js`) and wrote 11 unit tests across `validation.test.js`, `ProtectedRoute.test.jsx`, `MenuItemCard.test.jsx`, and `features.test.js` (covering Feature 7 per-item order note trimming, 100-character limit, and immutability).
   
   - Firebase Hosting Deployment (B3): Configured `firebase.json` with `dist` as the public folder and SPA URL rewrites, added the `npm run deploy` script, and verified live routing at `https://campuseats-2419467.web.app`.
 
